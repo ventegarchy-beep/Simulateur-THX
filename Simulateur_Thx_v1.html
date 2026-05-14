@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>THX Pharma — Simulateur v1</title>
+<script data-goatcounter="https://sudici.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+:root{
+  --bg:#070d1c;--panel:#0d1528;--panel2:#152140;--text:#dce8fc;--muted:#7d97c0;
+  --accent:#5b9cf6;--accent2:#38d9c0;--good:#6ee7a0;--warn:#f9b433;--danger:#f87171;
+  --border:rgba(255,255,255,.07);--shadow:0 18px 48px rgba(0,0,0,.4);--rad:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;
+  background-image:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(30,60,120,.18),transparent)}
+
+/* TOOLTIP */
+#tt{position:fixed;z-index:9999;background:rgba(8,15,35,.97);border:1px solid rgba(255,255,255,.13);
+  border-radius:12px;padding:10px 14px;font-size:12px;color:var(--text);pointer-events:none;
+  display:none;backdrop-filter:blur(14px);max-width:230px;line-height:1.65;
+  box-shadow:0 8px 32px rgba(0,0,0,.6)}
+#tt b{color:var(--accent);font-size:13px;display:block;margin-bottom:3px}
+
+/* HEADER */
+header{padding:16px 28px;border-bottom:1px solid var(--border);position:sticky;top:0;
+  background:rgba(7,13,28,.95);backdrop-filter:blur(16px);z-index:10}
+.h-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:900;letter-spacing:-.025em;flex:1}
+.vbadge{background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;
+  letter-spacing:.06em;text-transform:uppercase}
+.sub{margin-top:4px;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* LAYOUT */
+.wrap{display:grid;grid-template-columns:365px 1fr;gap:20px;padding:20px;
+  max-width:1760px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--rad);box-shadow:var(--shadow)}
+.ctrl{padding:16px;position:sticky;top:74px;align-self:start;
+  max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent}
+.ctrl::-webkit-scrollbar{width:4px}
+.ctrl::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.main{display:grid;gap:20px}
+
+/* SECTION TITLES */
+.st{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* DETAILS */
+details{border:1px solid var(--border);border-radius:12px;padding:10px 12px;
+  background:var(--panel2);margin-bottom:8px}
+summary{cursor:pointer;font-weight:700;font-size:13px;user-select:none;
+  list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+.sum-arrow{font-size:9px;transition:transform .2s;color:var(--muted)}
+details[open] .sum-arrow{transform:rotate(90deg)}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+/* INPUTS */
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:500}
+input,select{width:100%;border-radius:8px;border:1px solid var(--border);
+  background:#080f1e;color:var(--text);padding:7px 10px;font:inherit;font-size:13px;
+  transition:border-color .2s;font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+input[type=number]{appearance:textfield}
+input[readonly]{opacity:.45;cursor:default}
+
+/* BUTTONS */
+button{cursor:pointer;border-radius:10px;border:1px solid var(--border);
+  padding:8px 8px;font:inherit;font-size:12px;font-weight:700;width:100%;
+  transition:all .15s;letter-spacing:.01em}
+.bp{background:linear-gradient(180deg,#1d3260,#142340);color:var(--text)}
+.bp:hover{background:linear-gradient(180deg,#253c74,#1b2f52);border-color:var(--accent)}
+.bs{background:#0c1525;color:var(--muted)}
+.bs:hover{background:#12203a;color:var(--text)}
+.bg{background:transparent;color:var(--muted);border-color:transparent;font-size:11px}
+.bg:hover{color:var(--text);border-color:var(--border)}
+.ba{background:linear-gradient(135deg,rgba(91,156,246,.12),rgba(56,217,192,.12));
+  border-color:rgba(91,156,246,.28);color:var(--accent)}
+.ba:hover{background:linear-gradient(135deg,rgba(91,156,246,.22),rgba(56,217,192,.22))}
+.br3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.br4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+
+/* SCENARIO STATUS */
+.ss{margin:10px 0 14px;padding:12px 14px;border:1px solid var(--border);
+  border-radius:12px;background:linear-gradient(160deg,#112040,#0d1832)}
+.ss .slbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.ss .sdv{font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ss.neutral .sdv{color:var(--text)}
+.ss.warn .sdv{color:var(--warn)}
+.ss.danger .sdv{color:var(--danger)}
+.tw{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.tp{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;
+  font-size:11px;font-weight:700;border:1px solid;white-space:nowrap}
+.tp.base{background:rgba(91,156,246,.1);border-color:rgba(91,156,246,.25);color:var(--accent)}
+.tp.mod{background:rgba(249,180,51,.1);border-color:rgba(249,180,51,.25);color:var(--warn)}
+.tp.bad{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.25);color:var(--danger)}
+.tp-arr{color:var(--muted);font-size:11px;padding:0 2px}
+.dil-badge{margin-top:7px;font-size:11px;color:var(--accent2);
+  background:rgba(56,217,192,.07);border:1px solid rgba(56,217,192,.2);
+  border-radius:8px;padding:5px 9px}
+
+/* METRICS CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:12px}
+.card{padding:16px 18px;border-radius:var(--rad)}
+.mlbl{font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:500;letter-spacing:.02em}
+.mval{font-size:25px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mval.up{color:var(--good)}.mval.down{color:var(--danger)}.mval.neutral{color:var(--text)}
+.msub{font-size:11px;color:var(--muted);margin-top:4px}
+.mform{font-size:11px;color:#b0c4e8;margin-top:10px;line-height:1.45;padding:8px 10px;
+  border:1px dashed var(--border);border-radius:10px;background:rgba(255,255,255,.02)}
+
+/* ADVANCED */
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.adv-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.adv-k{font-weight:800;font-size:13px;margin-bottom:6px}
+.adv-v{font-size:22px;font-weight:900;color:var(--accent);margin:5px 0;font-variant-numeric:tabular-nums}
+.adv-d{font-size:12px;color:var(--muted);line-height:1.45}
+
+/* CHARTS */
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.cb{padding:16px 18px}
+.ct{font-weight:900;font-size:15px;margin-bottom:3px}
+.cst{color:var(--muted);font-size:12px;margin-bottom:12px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.box{padding:18px 20px}
+svg{width:100%;height:auto;display:block}
+.th{cursor:crosshair}
+
+/* TABLES */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:right;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;
+  letter-spacing:.05em;background:var(--panel2)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;
+  background:linear-gradient(90deg,var(--panel) 82%,transparent);
+  font-weight:600;min-width:155px}
+tr:hover td{background:rgba(255,255,255,.015)}
+.pos{color:var(--good)}.neg{color:var(--danger)}.wrn{color:var(--warn)}
+.muted-td{color:var(--muted)}.bold-td{font-weight:800}
+
+/* STRESS PILLS */
+.pillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.pill{padding:10px 13px;border:1px solid var(--border);border-radius:13px;
+  background:#0c1829;font-size:12px;min-width:125px;cursor:default;transition:background .15s}
+.pill:hover{background:#112033}
+.pill strong{display:block;margin-bottom:2px;font-size:13px}
+
+/* TAGS */
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;
+  background:rgba(91,156,246,.1);border:1px solid rgba(91,156,246,.2);
+  color:#aac8ff;font-size:11px;font-weight:600}
+
+/* EXPORT BTN */
+.expbtn{font-size:11px;font-weight:700;padding:5px 13px;border-radius:8px;
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;transition:all .15s;width:auto}
+.expbtn:hover{color:var(--text);border-color:var(--accent)}
+
+/* NOTE */
+.note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:8px}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;
+  background:#102030;color:#cce0ff;font-size:11px}
+
+/* FOOTER */
+.footer{padding:0 20px 28px;max-width:1760px;margin:0 auto;color:var(--muted);
+  font-size:11px;display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:8px}
+
+/* RESPONSIVE */
+@media(max-width:1340px){
+  .wrap{grid-template-columns:1fr}
+  .ctrl{position:relative;top:0;max-height:none}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .split{grid-template-columns:1fr}
+}
+@media(max-width:900px){.cards,.g4,.g3,.g2,.br3,.br4{grid-template-columns:1fr 1fr}.mval{font-size:22px}}
+@media(max-width:640px){.cards,.g4,.g3,.g2,.br3,.br4{grid-template-columns:1fr}.wrap{padding:12px}h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="tt"></div>
+
+<header>
+  <div class="h-row">
+    <h1>THX Pharma — Simulateur interactif</h1>
+    <span class="vbadge">v1</span>
+  </div>
+  <div class="sub">Reprise fidèle du moteur tableur — paramètres modifiables · stress tests · lien partageable · double axe · tooltips · export CSV</div>
+  <div class="sub">Proposé par Sudici — business plan février 2026. Ni conseil d'achat, ni conseil de vente. Résultats dépendants des hypothèses.</div>
+</header>
+
+<div class="wrap">
+  <aside class="panel ctrl">
+    <div class="st">Scénarios</div>
+    <p class="note">💡 Cliquez pour tester — modifiez les paramètres ci-dessous pour vos propres hypothèses.</p>
+    <div id="scenarioStatus" class="ss neutral"></div>
+
+    <div class="br3">
+      <button class="bp" onclick="applyScenario('base')">Base</button>
+      <button class="bs" onclick="applyScenario('delay')">+1 an</button>
+      <button class="bs" onclick="applyScenario('noBatten')">Sans Batten</button>
+    </div>
+    <div class="br3">
+      <button class="bs" onclick="applyScenario('priceBoost')">Prix +20%</button>
+      <button class="bs" onclick="applyScenario('lowRoyalties')">Royalties basses</button>
+      <button class="bs" onclick="applyScenario('lowPen')">Pénétration basse</button>
+    </div>
+    <div class="br4">
+      <button class="ba" onclick="applyScenario('dilution')">💉 Levée</button>
+      <button class="bg" onclick="copyLink()">🔗 Copier lien</button>
+      <button class="bg" onclick="restoreLink()">↩ Restaurer</button>
+      <button class="bg" onclick="clearLocal()">🗑 Reset</button>
+    </div>
+    <p class="note">Le lien encode l'état complet. La session est aussi sauvegardée localement (survit au rechargement).</p>
+
+    <div class="st">Affichage & stress tests</div>
+    <details open>
+      <summary><span class="sum-arrow">▶</span>Horizon et WACC d'affichage</summary>
+      <div class="g2" style="margin-top:10px">
+        <div><label>Horizon valorisation</label><input type="number" step="1" min="2028" max="2036" data-path="stress.horizon"></div>
+        <div><label>WACC spécifique (%)</label><input type="number" step="0.1" data-path="stress.wacc"></div>
+      </div>
+      <p class="note">Pilote l'affichage du <span class="badge">cours implicite</span> et la matrice WACC × horizon. Le moteur annuel reste inchangé.</p>
+    </details>
+
+    <div class="st">Paramètres globaux</div>
+    <details open>
+      <summary><span class="sum-arrow">▶</span>Modèle global</summary>
+      <div class="g2" style="margin-top:10px">
+        <div><label>Année de base</label><input type="number" data-path="baseYear"></div>
+        <div><label>Trésorerie initiale (M€)</label><input type="number" step="0.1" data-path="initialTreasury"></div>
+        <div><label>Multiple royalties</label><input type="number" step="0.5" data-path="royaltyMultiple"></div>
+        <div><label>WACC moteur (%)</label><input type="number" step="0.1" data-path="wacc"></div>
+        <div><label>Actions en circulation</label><input type="number" step="1" data-path="shares"></div>
+        <div><label>Cours de marché (€)</label><input type="number" step="0.01" data-path="marketPrice"></div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Cash burn (M€/an)</label>
+        <div class="g4">
+          <div><label>2026</label><input type="number" step="0.1" data-path="cashBurn.2026"></div>
+          <div><label>2027</label><input type="number" step="0.1" data-path="cashBurn.2027"></div>
+          <div><label>2028</label><input type="number" step="0.1" data-path="cashBurn.2028"></div>
+          <div><label>≥2029</label><input type="number" step="0.1" data-path="cashBurnLate"></div>
+        </div>
+      </div>
+      <p class="note">Upfront Biocodex reconnu en 2026. Upfront Exeltis absorbé dans la trésorerie initiale.</p>
+    </details>
+
+    <details>
+      <summary><span class="sum-arrow">▶</span>Levée de fonds (scénario dilution)</summary>
+      <div class="g2" style="margin-top:10px">
+        <div><label>Année de la levée</label><input type="number" step="1" data-path="dilution.year"></div>
+        <div><label>Montant levé (M€)</label><input type="number" step="0.5" data-path="dilution.amountM"></div>
+        <div><label>Prix d'émission (€/action)</label><input type="number" step="0.01" data-path="dilution.pricePerShare"></div>
+        <div><label>Nouvelles actions (auto)</label><input type="number" data-path="dilution.newShares" readonly></div>
+      </div>
+      <p class="note">Cliquez <strong>💉 Levée</strong> ci-dessus pour activer. Le capital levé est ajouté à la trésorerie l'année choisie ; les nouvelles actions diluent le cours.</p>
+    </details>
+
+    <details open>
+      <summary><span class="sum-arrow">▶</span>Deals</summary>
+      <div class="g2" style="margin-top:10px">
+        <div><label>Exeltis milestones (M€)</label><input type="number" step="0.1" data-path="deals.exeltis.milestones"></div>
+        <div><label>Biocodex milestones (M€)</label><input type="number" step="0.1" data-path="deals.biocodex.milestones"></div>
+        <div><label>Part TX01 Biocodex</label><input type="number" step="0.01" data-path="deals.biocodex.tx01Share"></div>
+        <div><label>Part dev Biocodex</label><input type="number" step="0.01" data-path="deals.biocodex.devShare"></div>
+        <div><label>Royalty min (Exeltis)</label><input type="number" step="0.001" data-path="deals.exeltis.royaltyMin"></div>
+        <div><label>Royalty max (Exeltis)</label><input type="number" step="0.001" data-path="deals.exeltis.royaltyMax"></div>
+        <div><label>Royalty min (Biocodex)</label><input type="number" step="0.001" data-path="deals.biocodex.royaltyMin"></div>
+        <div><label>Royalty max (Biocodex)</label><input type="number" step="0.001" data-path="deals.biocodex.royaltyMax"></div>
+      </div>
+    </details>
+
+    <div class="st">Programmes</div>
+    <div id="programControls"></div>
+
+    <div class="st">Timeline milestones</div>
+    <details>
+      <summary><span class="sum-arrow">▶</span>TX01</summary>
+      <div class="g3" style="margin-top:10px">
+        <div><label>Dépôt Exeltis</label><input type="number" data-path="timeline.tx01ExeltisDeposit"></div>
+        <div><label>AMM Exeltis</label><input type="number" data-path="timeline.tx01ExeltisAMM"></div>
+        <div><label>1ères ventes Exeltis</label><input type="number" data-path="timeline.tx01ExeltisFirstSales"></div>
+        <div><label>Dépôt Biocodex</label><input type="number" data-path="timeline.tx01BiocodexDeposit"></div>
+        <div><label>AMM Biocodex</label><input type="number" data-path="timeline.tx01BiocodexAMM"></div>
+        <div><label>1ères ventes Biocodex</label><input type="number" data-path="timeline.tx01BiocodexFirstSales"></div>
+      </div>
+    </details>
+    <details>
+      <summary><span class="sum-arrow">▶</span>Batten</summary>
+      <div class="g3" style="margin-top:10px">
+        <div><label>P3 start</label><input type="number" data-path="timeline.battenP3Start"></div>
+        <div><label>P3 end</label><input type="number" data-path="timeline.battenP3End"></div>
+        <div><label>EAP start</label><input type="number" data-path="timeline.battenEAPStart"></div>
+        <div><label>EAP end</label><input type="number" data-path="timeline.battenEAPEnd"></div>
+        <div><label>Filing US</label><input type="number" data-path="timeline.battenUSFiling"></div>
+        <div><label>AMM US</label><input type="number" data-path="timeline.battenUSAMM"></div>
+        <div><label>1ères ventes US</label><input type="number" data-path="timeline.battenUSFirstSales"></div>
+        <div><label>Filing RoW</label><input type="number" data-path="timeline.battenROWFiling"></div>
+        <div><label>AMM RoW</label><input type="number" data-path="timeline.battenROWAMM"></div>
+        <div><label>1ères ventes RoW</label><input type="number" data-path="timeline.battenROWFirstSales"></div>
+      </div>
+    </details>
+  </aside>
+
+  <main class="main">
+    <section class="cards" id="metrics"></section>
+
+    <section class="panel box">
+      <details>
+        <summary><span class="sum-arrow">▶</span>Mode avancé — lecture inverse du marché</summary>
+        <div class="cst" style="margin-top:8px">À partir du cours observé, traduit le marché en hypothèses implicites sans modifier le moteur.</div>
+        <div id="advancedInverse" class="adv-grid"></div>
+      </details>
+    </section>
+
+    <section class="split">
+      <div class="panel cb">
+        <div class="ct">Royalties &amp; milestones</div>
+        <div class="cst">Vue annuelle THX 2026–2036 — survolez les colonnes</div>
+        <div id="chartA"></div>
+        <div class="leg">
+          <span><span class="dot" style="background:#5b9cf6"></span>Royalties</span>
+          <span><span class="dot" style="background:#38d9c0"></span>Milestones</span>
+          <span><span class="dot" style="background:#f9b433"></span>CA THX</span>
+        </div>
+      </div>
+      <div class="panel cb">
+        <div class="ct">Trésorerie · Valorisation · Cours</div>
+        <div class="cst">Axe gauche M€ — axe droit € par action — survolez les points</div>
+        <div id="chartB"></div>
+        <div class="leg">
+          <span><span class="dot" style="background:#6ee7a0"></span>Trésorerie (M€)</span>
+          <span><span class="dot" style="background:#c084fc"></span>Valorisation (M€)</span>
+          <span><span class="dot" style="background:#fca5a5"></span>Cours implicite (€) →</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel box">
+      <div class="ct">Stress tests rapides</div>
+      <div class="cst" id="stressSubtitle"></div>
+      <div class="pillrow" id="stressPills"></div>
+    </section>
+
+    <section class="panel box">
+      <div class="ct">Calendrier programmes</div>
+      <div class="cst">Années de lancement — base vs scénario courant</div>
+      <div class="scroll"><table id="launchTable"></table></div>
+    </section>
+
+    <section class="panel box">
+      <details>
+        <summary><span class="sum-arrow">▶</span>Matrice WACC × horizon — cours implicite (€/action)</summary>
+        <div class="scroll" style="margin-top:10px"><table id="waccTable"></table></div>
+      </details>
+    </section>
+
+    <section class="panel box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+        <div>
+          <div class="ct">Sorties annuelles</div>
+          <div class="cst">Valeurs en M€ sauf cours en € — recalcul à la volée</div>
+        </div>
+        <button class="expbtn" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="scroll"><table id="annualTable"></table></div>
+    </section>
+
+    <section class="panel box">
+      <div class="ct">Détails programmes</div>
+      <div class="cst">Peak sales, ramp-up et royalties par programme · valeurs en M€</div>
+      <div class="scroll"><table id="programTable"></table></div>
+    </section>
+  </main>
+</div>
+
+<div class="footer">
+  <span>Fichier autonome — sans dépendance externe. Partage public : GitHub Pages, Netlify, bucket statique.</span>
+  <span>Sudici · Business plan février 2026</span>
+</div>
+
+<script>
+// ─── Tooltip system ────────────────────────────────────────────────────────
+let _T={},_tn=0;
+function _reg(h){const k='t'+(++_tn);_T[k]=h;return k;}
+document.addEventListener('mouseover',e=>{
+  const el=e.target.closest?e.target.closest('[data-tip]'):null;
+  if(el&&_T[el.getAttribute('data-tip')]){
+    const t=document.getElementById('tt');
+    t.innerHTML=_T[el.getAttribute('data-tip')];
+    t.style.display='block';
+  }
+});
+document.addEventListener('mousemove',e=>{
+  const t=document.getElementById('tt');
+  if(t.style.display!=='none'){
+    t.style.left=Math.min(e.clientX+14,window.innerWidth-240)+'px';
+    t.style.top=Math.max(e.clientY-48,8)+'px';
+  }
+});
+document.addEventListener('mouseout',e=>{
+  if(!e.target.closest||!e.target.closest('[data-tip]'))
+    document.getElementById('tt').style.display='none';
+});
+
+// ─── Constants ─────────────────────────────────────────────────────────────
+function track(n){try{if(window.goatcounter)goatcounter.count({path:n,event:true});}catch{}}
+const YEARS=Array.from({length:11},(_,i)=>2026+i);
+const PDEFS=[
+  {key:'tx01Exeltis',label:'TX01 Exeltis',partner:'exeltis'},
+  {key:'tx01Biocodex',label:'TX01 Biocodex',partner:'biocodex'},
+  {key:'battenUS',label:'Batten-1 US',partner:'biocodex'},
+  {key:'battenROW',label:'Batten-1 RoW',partner:'biocodex'}
+];
+const BASE={
+  baseYear:2026,initialTreasury:7.7,royaltyMultiple:15,wacc:20,
+  shares:13796556,marketPrice:3.13,
+  cashBurn:{2026:2,2027:2,2028:3,2029:4,2030:4,2031:4,2032:4,2033:4,2034:4,2035:4,2036:4},
+  cashBurnLate:4,
+  upfrontYears:{biocodex:2026},
+  deals:{
+    exeltis:{milestones:10,tx01Share:1,devShare:0.3,royaltyMin:0.13,royaltyMax:0.18},
+    biocodex:{milestones:161,tx01Share:0.36,devShare:0.3,royaltyMin:0.13,royaltyMax:0.18}
+  },
+  programs:{
+    tx01Exeltis:{population:750,pricing:150,penetration:0.6,execution:0.8,launchYear:2027,speed:1.2,t50:2.5},
+    tx01Biocodex:{population:950,pricing:250,penetration:0.6,execution:1.0,launchYear:2028,speed:1.2,t50:2.5},
+    battenUS:{population:750,pricing:400,penetration:0.5,execution:1.0,launchYear:2030,speed:1.2,t50:1.5},
+    battenROW:{population:830,pricing:250,penetration:0.5,execution:0.9,launchYear:2031,speed:1.2,t50:1.5}
+  },
+  dilution:{year:2028,amountM:10,pricePerShare:2.0,active:false,newShares:5000000},
+  stress:{horizon:2032,wacc:20},
+  meta:{delayYears:0,trail:['Base']},
+  timeline:{
+    tx01ExeltisDeposit:2026,tx01ExeltisAMM:2027,tx01ExeltisFirstSales:2027,
+    tx01BiocodexDeposit:2026,tx01BiocodexAMM:2027,tx01BiocodexFirstSales:2027,
+    battenP3Start:2026,battenP3End:2027,battenEAPStart:2026,battenEAPEnd:2028,
+    battenUSFiling:2029,battenUSAMM:2030,battenUSFirstSales:2030,
+    battenROWFiling:2028,battenROWAMM:2029,battenROWFirstSales:2031
+  }
+};
+
+// ─── State init ────────────────────────────────────────────────────────────
+let state=loadHash()||loadLocal()||structuredClone(BASE);
+normalizeState(state);
+
+function normalizeState(s){
+  normalizeCB(s);
+  if(!s.stress)s.stress=structuredClone(BASE.stress);
+  if(!s.meta)s.meta=structuredClone(BASE.meta);
+  if(s.meta.delayYears==null)s.meta.delayYears=0;
+  if(!Array.isArray(s.meta.trail)||!s.meta.trail.length)s.meta.trail=['Base'];
+  if(!s.dilution)s.dilution=structuredClone(BASE.dilution);
+  recalcNewShares(s);
+}
+
+function normalizeCB(s){
+  const late=Number(s.cashBurnLate??s.cashBurn?.[2029]??4);
+  s.cashBurnLate=late;
+  for(const y of YEARS){if(y>=2029)s.cashBurn[y]=late;else if(s.cashBurn[y]==null)s.cashBurn[y]=y===2028?3:2;}
+}
+
+function recalcNewShares(s){
+  if(s.dilution&&s.dilution.pricePerShare>0)
+    s.dilution.newShares=Math.round(s.dilution.amountM*1e6/s.dilution.pricePerShare);
+}
+
+// ─── Formatting ────────────────────────────────────────────────────────────
+const NF=n=>new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n);
+const NF0=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n);
+function fmt(n,d=1){if(n==null||isNaN(n))return'—';
+  return new Intl.NumberFormat('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);}
+function fmt0(n){if(n==null||isNaN(n))return'—';return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(n);}
+function fmtP(n,d=1){return`${fmt(n*100,d)}%`;}
+function fmtE(n,d=1){return`${fmt(n,d)} €`;}
+function fmtM(n,d=1){return`${fmt(n,d)} M€`;}
+function round(n,d=1){const p=Math.pow(10,d);return Math.round(n*p)/p;}
+
+// ─── Path helpers ──────────────────────────────────────────────────────────
+function setP(obj,path,v){const p=path.split('.');let r=obj;for(let i=0;i<p.length-1;i++){if(!(p[i] in r))r[p[i]]={};r=r[p[i]];}r[p.at(-1)]=v;}
+function getP(obj,path){return path.split('.').reduce((a,k)=>a?.[k],obj);}
+
+// ─── Financial model ───────────────────────────────────────────────────────
+function peak(p){return Math.round(p.population*p.pricing*p.penetration*p.execution/1000);}
+
+function logistic(p,year){
+  if(year<p.launchYear)return null;
+  const s=1/(1+Math.exp(-p.speed*(year-p.launchYear-p.t50)));
+  const n=Math.min(1,s*(1+Math.exp(-p.speed*p.t50)));
+  return n*peak(p);
+}
+
+function firstGe(series,thr){
+  for(const y of YEARS){const v=series[y];if(v!=null&&v>=thr)return y;}return null;
+}
+
+function computeModel(s){
+  normalizeCB(s);
+  const ex=s.deals.exeltis,bio=s.deals.biocodex;
+  const A={};
+  A.tx01DevEx=ex.milestones*ex.tx01Share*ex.devShare;
+  A.tx01CoEx=ex.milestones*ex.tx01Share*(1-ex.devShare);
+  A.tx01DevBio=bio.milestones*bio.tx01Share*bio.devShare;
+  A.tx01CoBio=bio.milestones*bio.tx01Share*(1-bio.devShare);
+  A.batDevBio=bio.milestones*(1-bio.tx01Share)*bio.devShare;
+  A.batCoBio=bio.milestones*(1-bio.tx01Share)*(1-bio.devShare);
+
+  const progs={};
+  for(const d of PDEFS){
+    const p=s.programs[d.key];
+    const pk=peak(p);
+    const sales={};YEARS.forEach(y=>sales[y]=logistic(p,y));
+    const maxS=Math.max(...YEARS.map(y=>sales[y]||0));
+    const rates={},roys={};
+    YEARS.forEach(y=>{
+      if(sales[y]==null){rates[y]=null;roys[y]=0;return;}
+      const deal=s.deals[d.partner];
+      const rate=maxS>0?deal.royaltyMin+(deal.royaltyMax-deal.royaltyMin)*sales[y]/maxS:deal.royaltyMin;
+      rates[y]=rate;roys[y]=rate*sales[y];
+    });
+    progs[d.key]={label:d.label,partner:d.partner,peakSales:pk,sales,rates,roys};
+  }
+
+  const MS=Object.fromEntries(YEARS.map(y=>[y,0]));
+  const add=(yr,v)=>{if(yr!=null&&MS[yr]!=null)MS[yr]+=v;};
+  add(s.upfrontYears.biocodex,12);
+  add(s.timeline.tx01ExeltisDeposit,0.3*A.tx01DevEx);
+  add(s.timeline.tx01ExeltisAMM,0.7*A.tx01DevEx);
+  add(s.timeline.tx01ExeltisFirstSales,0.1*A.tx01CoEx);
+  add(s.timeline.tx01BiocodexDeposit,0.3*A.tx01DevBio);
+  add(s.timeline.tx01BiocodexAMM,0.7*A.tx01DevBio);
+  add(s.timeline.tx01BiocodexFirstSales,0.1*A.tx01CoBio);
+  add(firstGe(progs.tx01Exeltis.sales,progs.tx01Exeltis.peakSales/2),0.4*A.tx01CoEx);
+  add(firstGe(progs.tx01Exeltis.sales,progs.tx01Exeltis.peakSales),0.5*A.tx01CoEx);
+  add(firstGe(progs.tx01Biocodex.sales,progs.tx01Biocodex.peakSales/2),0.4*A.tx01CoBio);
+  add(firstGe(progs.tx01Biocodex.sales,progs.tx01Biocodex.peakSales),0.5*A.tx01CoBio);
+  add(s.timeline.battenP3Start,0.05*A.batDevBio);
+  add(s.timeline.battenP3End,0.05*A.batDevBio);
+  add(s.timeline.battenEAPStart,0.05*A.batDevBio);
+  add(s.timeline.battenEAPEnd,0.05*A.batDevBio);
+  add(s.timeline.battenUSFiling,0.15*A.batDevBio);
+  add(s.timeline.battenUSAMM,0.25*A.batDevBio);
+  add(s.timeline.battenUSFirstSales,0.05*A.batCoBio);
+  add(firstGe(progs.battenUS.sales,progs.battenUS.peakSales/2),0.2*A.batCoBio);
+  add(firstGe(progs.battenUS.sales,progs.battenUS.peakSales),0.25*A.batCoBio);
+  add(s.timeline.battenROWFiling,0.15*A.batDevBio);
+  add(s.timeline.battenROWAMM,0.25*A.batDevBio);
+  add(s.timeline.battenROWFirstSales,0.05*A.batCoBio);
+  add(firstGe(progs.battenROW.sales,progs.battenROW.peakSales/2),0.2*A.batCoBio);
+  add(firstGe(progs.battenROW.sales,progs.battenROW.peakSales),0.25*A.batCoBio);
+
+  // Dilution cash injection
+  if(s.dilution?.active&&MS[s.dilution.year]!=null)
+    MS[s.dilution.year]+=s.dilution.amountM;
+
+  const royT={},ca={},ebe={},treas={},val={},curV={},cT={};
+  let prev=s.initialTreasury;
+  for(const y of YEARS){
+    royT[y]=PDEFS.reduce((sum,d)=>sum+progs[d.key].roys[y],0);
+    ca[y]=MS[y]+royT[y];
+    ebe[y]=ca[y]-s.cashBurn[y];
+    treas[y]=prev+ebe[y];
+    val[y]=royT[y]*s.royaltyMultiple+treas[y];
+    curV[y]=val[y]/Math.pow(1+s.wacc/100,y-s.baseYear);
+    cT[y]=curV[y]*1e6/s.shares;
+    prev=treas[y];
+  }
+
+  const waccs=[5,10,15,20,25,30,35,40,45,50,60,70,80];
+  const wM=waccs.map(w=>({
+    wacc:w,
+    values:Object.fromEntries(YEARS.filter(y=>y>=2028).map(y=>[y,val[y]/Math.pow(1+w/100,y-s.baseYear)*1e6/s.shares]))
+  }));
+
+  return{amounts:A,progs,MS,royT,ca,ebe,treas,val,curV,cT,wM};
+}
+
+// ─── Chart dimensions ──────────────────────────────────────────────────────
+const W=870,H=340,P={l:54,r:62,t:20,b:36};
+
+function glines(maxY,minY=0){
+  const iH=H-P.t-P.b,iW=W-P.l-P.r;let s='';
+  const range=maxY-minY;
+  for(let i=0;i<=4;i++){
+    const v=minY+range*i/4;
+    const yy=P.t+iH-((v-minY)/range)*iH;
+    s+=`<line x1="${P.l}" y1="${yy}" x2="${W-P.r}" y2="${yy}" stroke="rgba(255,255,255,.055)" stroke-dasharray="4,4"/>`;
+    s+=`<text x="${P.l-7}" y="${yy+4}" fill="#7d97c0" font-size="11" text-anchor="end">${fmt0(v)}</text>`;
+  }
+  return s;
+}
+
+function xlbls(){
+  const iW=W-P.l-P.r;let s='';
+  YEARS.forEach((y,i)=>{s+=`<text x="${P.l+i*(iW/(YEARS.length-1))}" y="${H-9}" fill="#7d97c0" font-size="11" text-anchor="middle">${y}</text>`;});
+  return s;
+}
+
+// ─── Chart A — stacked bars + line ─────────────────────────────────────────
+function drawChartA(el,m){
+  _T={};_tn=0;
+  const iW=W-P.l-P.r,iH=H-P.t-P.b;
+  const maxY=Math.max(...YEARS.map(y=>m.ca[y]||0),1)*1.15;
+  const xi=i=>P.l+i*(iW/(YEARS.length-1));
+  const yv=v=>P.t+iH-(v/maxY)*iH;
+  const bw=iW/YEARS.length*0.3;
+  const base=P.t+iH;
+
+  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg+=glines(maxY);svg+=xlbls();
+
+  YEARS.forEach((yr,i)=>{
+    const ms=m.MS[yr]||0,ry=m.royT[yr]||0,ca=m.ca[yr]||0;
+    // Milestones bar (bottom, teal)
+    if(ms>0){
+      const msH=base-yv(ms);
+      svg+=`<rect x="${xi(i)-bw/2}" y="${yv(ms)}" width="${bw}" height="${msH}" rx="3" fill="#38d9c0" opacity=".8"/>`;
+    }
+    // Royalties bar (on top, blue)
+    if(ry>0){
+      const ryTop=yv(ms+ry);
+      const ryH=yv(ms)-ryTop;
+      svg+=`<rect x="${xi(i)-bw/2}" y="${ryTop}" width="${bw}" height="${Math.max(ryH,1)}" rx="3" fill="#5b9cf6" opacity=".88"/>`;
+    }
+    // Tooltip hit area
+    const k=_reg(`<b>${yr}</b>Royalties : ${fmtM(ry,1)}<br>Milestones : ${fmtM(ms,1)}<br>CA THX : ${fmtM(ca,1)}`);
+    svg+=`<rect x="${xi(i)-bw}" y="${P.t}" width="${bw*2}" height="${iH}" fill="transparent" data-tip="${k}" class="th"/>`;
+  });
+
+  // CA total line (dashed orange)
+  const pts=YEARS.map((y,i)=>`${xi(i)},${yv(m.ca[y]||0)}`).join(' ');
+  svg+=`<polyline fill="none" stroke="#f9b433" stroke-width="2" stroke-dasharray="6,3" points="${pts}" opacity=".8"/>`;
+  YEARS.forEach((y,i)=>svg+=`<circle cx="${xi(i)}" cy="${yv(m.ca[y]||0)}" r="3.5" fill="#f9b433"/>`);
+
+  svg+=`</svg>`;el.innerHTML=svg;
+}
+
+// ─── Chart B — dual axis ───────────────────────────────────────────────────
+function drawChartB(el,m){
+  const iW=W-P.l-P.r,iH=H-P.t-P.b;
+  const tVals=YEARS.map(y=>m.treas[y]);
+  const vVals=YEARS.map(y=>m.val[y]);
+  const cVals=YEARS.map(y=>m.cT[y]);
+  const allLeft=[...tVals,...vVals].filter(v=>v!=null&&!isNaN(v));
+  const maxLeft=Math.max(...allLeft,1)*1.12;
+  const minLeft=Math.min(...tVals.filter(v=>v!=null&&!isNaN(v)),0)*1.15;
+  const lRange=maxLeft-minLeft;
+  const maxRight=Math.max(...cVals.filter(v=>v!=null&&!isNaN(v)&&v>0),1)*1.15;
+
+  const xi=i=>P.l+i*(iW/(YEARS.length-1));
+  const yL=v=>P.t+iH-((v-minLeft)/lRange)*iH;
+  const yR=v=>P.t+iH-(v/maxRight)*iH;
+
+  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Left grid + axis (M€)
+  for(let i=0;i<=4;i++){
+    const v=minLeft+lRange*i/4;const yy=yL(v);
+    svg+=`<line x1="${P.l}" y1="${yy}" x2="${W-P.r}" y2="${yy}" stroke="rgba(255,255,255,.055)" stroke-dasharray="4,4"/>`;
+    svg+=`<text x="${P.l-7}" y="${yy+4}" fill="#7d97c0" font-size="11" text-anchor="end">${fmt0(v)}</text>`;
+  }
+
+  // Zero line if needed
+  if(minLeft<0){const zy=yL(0);svg+=`<line x1="${P.l}" y1="${zy}" x2="${W-P.r}" y2="${zy}" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>`;}
+
+  // Right axis ticks (€, red)
+  for(let i=0;i<=4;i++){
+    const v=maxRight*i/4;const yy=yR(v);
+    svg+=`<text x="${W-P.r+7}" y="${yy+4}" fill="#fca5a5" font-size="10" text-anchor="start">${fmt(v,1)}€</text>`;
+  }
+
+  svg+=xlbls();
+
+  // Treasury filled area
+  const tPts=YEARS.map((y,i)=>`${xi(i)},${yL(tVals[i])}`).join(' ');
+  const fillPts=`${P.l},${yL(0)} ${tPts} ${xi(YEARS.length-1)},${yL(0)}`;
+  svg+=`<polygon points="${fillPts}" fill="#6ee7a0" opacity=".07"/>`;
+  svg+=`<polyline fill="none" stroke="#6ee7a0" stroke-width="2.5" points="${tPts}"/>`;
+
+  // Valuation line
+  const vPts=YEARS.map((y,i)=>`${xi(i)},${yL(vVals[i])}`).join(' ');
+  svg+=`<polyline fill="none" stroke="#c084fc" stroke-width="2.5" points="${vPts}"/>`;
+
+  // Cours implicite (right axis, dashed red)
+  const cPts=YEARS.map((y,i)=>`${xi(i)},${yR(cVals[i])}`).join(' ');
+  svg+=`<polyline fill="none" stroke="#fca5a5" stroke-width="2" stroke-dasharray="5,3" points="${cPts}" opacity=".9"/>`;
+
+  // Dots + tooltips
+  YEARS.forEach((yr,i)=>{
+    const k=_reg(`<b>${yr}</b>Trésorerie : ${fmtM(tVals[i],1)}<br>Valorisation : ${fmtM(vVals[i],1)}<br>Cours implicite : ${fmtE(cVals[i],2)}`);
+    svg+=`<circle cx="${xi(i)}" cy="${yL(tVals[i])}" r="4" fill="#6ee7a0"/>`;
+    svg+=`<circle cx="${xi(i)}" cy="${yL(vVals[i])}" r="4" fill="#c084fc"/>`;
+    svg+=`<circle cx="${xi(i)}" cy="${yR(cVals[i])}" r="3.5" fill="#fca5a5"/>`;
+    svg+=`<rect x="${xi(i)-13}" y="${P.t}" width="26" height="${iH}" fill="transparent" data-tip="${k}" class="th"/>`;
+  });
+
+  svg+=`</svg>`;el.innerHTML=svg;
+}
+
+// ─── Helpers ───────────────────────────────────────────────────────────────
+function impliedC(valuation,year,wacc){return valuation/Math.pow(1+wacc/100,year-state.baseYear)*1e6/state.shares;}
+function sWacc(){return Number(state.stress?.wacc??state.wacc);}
+function sHorizon(){return Number(state.stress?.horizon??2032);}
+
+// ─── Render metrics ────────────────────────────────────────────────────────
+function renderMetrics(m){
+  const hz=sHorizon(),dw=sWacc();
+  const ic=impliedC(m.val[hz],hz,dw);
+  const yH=hz-state.baseYear;
+  const mcM=state.marketPrice>0?(state.marketPrice*state.shares/1e6):null;
+  const iPos=m.curV[hz]>0?mcM/m.curV[hz]:null;
+  const iWacc=(yH>0&&state.marketPrice>0&&m.val[hz]>0)
+    ?((Math.pow((m.val[hz]*1e6)/(state.shares*state.marketPrice),1/yH)-1)*100):null;
+  const defs=[
+    {l:'Cours implicite aujourd\'hui',v:fmtE(ic,1),s:`horizon ${hz} · WACC ${fmt(dw,1)}%`,
+     f:`Valo ${hz} / (1+${fmt(dw,1)}%)^${yH} / ${fmt0(state.shares)} actions`,
+     c:ic>state.marketPrice?'up':ic<state.marketPrice?'down':'neutral'},
+    {l:'Royalties plateau 2034',v:fmtM(m.royT[2034],1),s:'2034–2036 agrégé',c:'neutral'},
+    {l:`Valorisation ${hz}`,v:fmtM(m.val[hz],0),s:'multiple × royalties + trésorerie',c:'neutral'},
+    {l:`Cours cible ${hz}`,v:state.shares>0?fmtE(m.val[hz]*1e6/state.shares,1):'—',s:'par action à l\'horizon',c:'neutral'},
+    {l:'Trésorerie 2036',v:fmtM(m.treas[2036],0),s:'après cash burn cumulé',c:m.treas[2036]>=0?'up':'down'},
+    {l:'Peak sales partenaires',v:fmtM(PDEFS.reduce((s,d)=>s+m.progs[d.key].peakSales,0),0),s:'agrégés tous programmes',c:'neutral'},
+    {l:'PoS implicite du marché',v:iPos==null?'—':fmtP(iPos,1),s:`cours ${fmtE(state.marketPrice,2)}`,
+     f:`Cap. actuelle / valeur actualisée scénario ${hz}`,c:'neutral'},
+    {l:'WACC implicite du marché',v:(iWacc==null||!isFinite(iWacc))?'—':`${fmt(iWacc,1)}%`,
+     s:`pour justifier ${fmtE(state.marketPrice,2)} sur l'horizon ${hz}`,c:'neutral'},
+    {l:'Base calibrée 2032',v:fmtE(m.cT[2032],1),s:'≈ tableur source · WACC global',c:'neutral'}
+  ];
+  document.getElementById('metrics').innerHTML=defs.map(d=>`
+    <div class="panel card">
+      <div class="mlbl">${d.l}</div>
+      <div class="mval ${d.c}">${d.v}</div>
+      <div class="msub">${d.s}</div>
+      ${d.f?`<div class="mform">${d.f}</div>`:''}
+    </div>`).join('');
+}
+
+// ─── Render advanced ───────────────────────────────────────────────────────
+function renderAdvanced(m){
+  const hz=sHorizon(),dw=sWacc(),yH=hz-state.baseYear;
+  const mcM=state.marketPrice>0?(state.marketPrice*state.shares/1e6):null;
+  const iPos=m.curV[hz]>0?mcM/m.curV[hz]:null;
+  const iWacc=(yH>0&&state.marketPrice>0&&m.val[hz]>0)
+    ?((Math.pow((m.val[hz]*1e6)/(state.shares*state.marketPrice),1/yH)-1)*100):null;
+  const reqV=(mcM!=null&&yH>0)?mcM*Math.pow(1+dw/100,yH):null;
+  const iPlat=(reqV!=null)?Math.max(0,(reqV-m.treas[hz])/state.royaltyMultiple):null;
+  document.getElementById('advancedInverse').innerHTML=`
+    <div class="adv-card">
+      <div class="adv-k">A — PoS implicite</div>
+      <div class="adv-v">${iPos==null?'—':fmtP(iPos,1)}</div>
+      <div class="adv-d">Probabilité de succès implicite dans le cours de ${fmtE(state.marketPrice,2)}, rapportée au scénario de succès complet actualisé à horizon ${hz}.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-k">B — WACC implicite accepté</div>
+      <div class="adv-v">${iWacc==null||!isFinite(iWacc)?'—':`${fmt(iWacc,1)}%`}</div>
+      <div class="adv-d">Rendement annualisé nécessaire pour justifier le cours observé en conservant le scénario ${hz} inchangé.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-k">C — Plateau de royalties implicite</div>
+      <div class="adv-v">${iPlat==null||!isFinite(iPlat)?'—':iPlat<=0?'< 0':fmtM(iPlat,1)}</div>
+      <div class="adv-d">${iPlat!=null&&isFinite(iPlat)&&iPlat<=0
+        ?`La trésorerie ${hz} du scénario suffit à justifier le cours — marché valorisant en dessous de la trésorerie projetée.`
+        :`À WACC ${fmt(dw,1)}% et horizon ${hz}, plateau de royalties annuel nécessaire pour justifier le cours observé.`}</div>
+    </div>`;
+}
+
+// ─── Render scenario status ────────────────────────────────────────────────
+function renderSS(){
+  const d=Number(state.meta?.delayYears||0);
+  const cls=d>5?'danger':d>0?'warn':'neutral';
+  const trail=state.meta?.trail||['Base'];
+  const pills=trail.map((t,i)=>{
+    const c=i===0?'base':d>5?'bad':'mod';
+    return (i>0?'<span class="tp-arr">→</span>':'')+`<span class="tp ${c}">${t}</span>`;
+  }).join('');
+  const dilBadge=state.dilution?.active
+    ?`<div class="dil-badge">💉 Levée active — +${fmtM(state.dilution.amountM,1)} en ${state.dilution.year} · +${fmt0(state.dilution.newShares||0)} actions</div>`:'';
+  document.getElementById('scenarioStatus').className=`ss ${cls}`;
+  document.getElementById('scenarioStatus').innerHTML=`
+    <div class="slbl">Décalage global du calendrier</div>
+    <div class="sdv">${d===0?'0 an':`+${d} an${d>1?'s':''}`}</div>
+    <div class="tw">${pills}</div>${dilBadge}`;
+}
+
+// ─── Render launch table ───────────────────────────────────────────────────
+function renderLT(){
+  const rows=PDEFS.map(d=>{
+    const b=BASE.programs[d.key].launchYear,c=state.programs[d.key].launchYear;
+    const diff=c-b;
+    const tag=diff===0
+      ?`<span class="tag" style="background:rgba(110,231,160,.08);border-color:rgba(110,231,160,.2);color:#6ee7a0">= base</span>`
+      :`<span class="tag" style="background:rgba(249,180,51,.08);border-color:rgba(249,180,51,.2);color:#f9b433">${diff>0?'+':''}${diff} an${Math.abs(diff)>1?'s':''}</span>`;
+    return `<tr><td>${d.label}</td><td>${b}</td><td>${c}</td><td>${tag}</td></tr>`;
+  }).join('');
+  document.getElementById('launchTable').innerHTML=`<tr><th>Programme</th><th>Launch base</th><th>Launch actuel</th><th>Écart</th></tr>${rows}`;
+}
+
+// ─── Render stress pills ───────────────────────────────────────────────────
+function renderSP(){
+  const hz=sHorizon(),dw=sWacc();
+  const bm=computeModel(state),bc=impliedC(bm.val[hz],hz,dw);
+  document.getElementById('stressSubtitle').textContent=`Cours implicite aujourd'hui · horizon ${hz} · WACC ${fmt(dw,1)}%`;
+  const defs=[['Base','base'],['Décalage +1 an','delay'],['Sans Batten','noBatten'],
+    ['Prix +20%','priceBoost'],['Royalties basses','lowRoyalties'],['Pénét. basse','lowPen'],['Levée de fonds','dilution']];
+  const pills=defs.map(([lbl,key])=>{
+    const sm=scPrev(key),v=impliedC(sm.val[hz],hz,dw);
+    const delta=bc===0?0:(v/bc-1)*100;
+    const dt=key==='base'?'référence':`${delta>=0?`<span style="color:#6ee7a0">+`:`<span style="color:#f87171">`}${fmt(delta,1)}%</span>`;
+    return `<div class="pill"><strong>${lbl}</strong>${fmtE(v,1)} <span class="muted-td">· ${hz}</span><br><span class="muted-td">${dt}</span></div>`;
+  }).join('');
+  document.getElementById('stressPills').innerHTML=pills;
+}
+
+function scPrev(key){const s=structuredClone(state);applyScenarioTo(s,key);return computeModel(s);}
+
+// ─── Render tables ─────────────────────────────────────────────────────────
+function tdCls(v,lbl){
+  const pos=['Royalties','Milestones','CA THX'];
+  const signed=['EBE','Trésorerie'];
+  if(pos.includes(lbl)&&v>0)return'pos';
+  if(signed.includes(lbl)){if(v>0)return'pos';if(v<0)return'neg';}
+  return'';
+}
+
+function renderTables(m){
+  const head=`<tr><th>Ligne</th>${YEARS.map(y=>`<th>${y}</th>`).join('')}</tr>`;
+  const tc={};YEARS.forEach(y=>tc[y]=state.shares>0?(m.val[y]*1e6/state.shares):null);
+  const rows=[
+    {l:'Milestones',o:m.MS,u:'M€'},
+    {l:'Royalties',o:m.royT,u:'M€'},
+    {l:'CA THX',o:m.ca,u:'M€',b:1},
+    {l:'Cash burn',o:state.cashBurn,u:'M€'},
+    {l:'EBE',o:m.ebe,u:'M€'},
+    {l:'Trésorerie',o:m.treas,u:'M€',b:1},
+    {l:'Valorisation',o:m.val,u:'M€'},
+    {l:'Cours implicite auj.',o:m.cT,u:'€'},
+    {l:'Cours cible',o:tc,u:'€',b:1}
+  ];
+  document.getElementById('annualTable').innerHTML=head+rows.map(r=>{
+    const tds=YEARS.map(y=>{
+      const v=r.o[y];
+      const cls=[tdCls(v,r.l),r.b?'bold-td':''].filter(Boolean).join(' ');
+      return `<td class="${cls}">${fmt(v,r.u==='€'?2:1)}</td>`;
+    }).join('');
+    return `<tr><td class="${r.b?'bold-td':''}">${r.l} (${r.u})</td>${tds}</tr>`;
+  }).join('');
+
+  const pH=`<tr><th>Programme</th><th>Peak (M€)</th>${YEARS.map(y=>`<th>${y}</th>`).join('')}</tr>`;
+  const pR=PDEFS.map(d=>{
+    const p=m.progs[d.key];
+    return `<tr>
+      <td style="color:var(--accent)">${p.label} — ventes</td>
+      <td class="bold-td">${fmt(p.peakSales,0)}</td>
+      ${YEARS.map(y=>`<td>${p.sales[y]!=null?fmt(p.sales[y],1):'<span class="muted-td">—</span>'}</td>`).join('')}
+    </tr>
+    <tr>
+      <td style="color:var(--muted)">${p.label} — royalties</td>
+      <td class="muted-td">${fmtP(state.deals[p.partner].royaltyMax,1)}</td>
+      ${YEARS.map(y=>`<td class="${p.roys[y]>0?'pos':''}">${fmt(p.roys[y],1)}</td>`).join('')}
+    </tr>`;
+  }).join('');
+  document.getElementById('programTable').innerHTML=pH+pR;
+
+  const cols=YEARS.filter(y=>y>=2028);
+  const wh=`<tr><th>WACC</th>${cols.map(y=>`<th>${y}</th>`).join('')}</tr>`;
+  const wr=m.wM.map(r=>{
+    const active=r.wacc===Math.round(state.wacc);
+    return `<tr${active?' style="background:rgba(91,156,246,.055)"':''}>
+      <td${active?` style="color:var(--accent);font-weight:800"`:''}>
+        ${r.wacc}%${active?' ◀':''}
+      </td>
+      ${cols.map(y=>{
+        const v=r.values[y];
+        const cls=v>state.marketPrice*1.5?'pos':v<state.marketPrice*0.5?'neg':'';
+        return `<td class="${cls}">${fmt(v,1)}</td>`;
+      }).join('')}
+    </tr>`;
+  }).join('');
+  const targetR=`<tr style="border-top:2px solid var(--border)">
+    <td class="bold-td">Cours cible</td>
+    ${cols.map(y=>`<td class="bold-td pos">${fmt(state.shares>0?(m.val[y]*1e6/state.shares):null,1)}</td>`).join('')}
+  </tr>`;
+  document.getElementById('waccTable').innerHTML=wh+wr+targetR;
+}
+
+// ─── CSV export ────────────────────────────────────────────────────────────
+function exportCSV(){
+  const m=computeModel(state);
+  const rows=[
+    ['Ligne',...YEARS],
+    ['Milestones (M€)',...YEARS.map(y=>fmt(m.MS[y],1))],
+    ['Royalties (M€)',...YEARS.map(y=>fmt(m.royT[y],1))],
+    ['CA THX (M€)',...YEARS.map(y=>fmt(m.ca[y],1))],
+    ['Cash burn (M€)',...YEARS.map(y=>fmt(state.cashBurn[y],1))],
+    ['EBE (M€)',...YEARS.map(y=>fmt(m.ebe[y],1))],
+    ['Trésorerie (M€)',...YEARS.map(y=>fmt(m.treas[y],1))],
+    ['Valorisation (M€)',...YEARS.map(y=>fmt(m.val[y],0))],
+    ['Cours implicite (€)',...YEARS.map(y=>fmt(m.cT[y],2))],
+    ['Cours cible (€)',...YEARS.map(y=>fmt(state.shares>0?(m.val[y]*1e6/state.shares):null,2))]
+  ];
+  const csv=rows.map(r=>r.join(';')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='THX_simulation.csv';a.click();
+}
+
+// ─── Program controls ──────────────────────────────────────────────────────
+function renderPC(){
+  document.getElementById('programControls').innerHTML=PDEFS.map(d=>`
+    <details ${d.key==='tx01Exeltis'?'open':''}>
+      <summary><span class="sum-arrow">▶</span>${d.label}</summary>
+      <div class="g3" style="margin-top:10px">
+        <div><label>Population</label><input type="number" step="1" data-path="programs.${d.key}.population"></div>
+        <div><label>Pricing (k€)</label><input type="number" step="1" data-path="programs.${d.key}.pricing"></div>
+        <div><label>Pénétration</label><input type="number" step="0.01" data-path="programs.${d.key}.penetration"></div>
+        <div><label>Exécution</label><input type="number" step="0.01" data-path="programs.${d.key}.execution"></div>
+        <div><label>Launch year (base ${BASE.programs[d.key].launchYear})</label><input type="number" step="1" data-path="programs.${d.key}.launchYear"></div>
+        <div><label>Vitesse adoption</label><input type="number" step="0.1" data-path="programs.${d.key}.speed"></div>
+        <div><label>t50 (années)</label><input type="number" step="0.1" data-path="programs.${d.key}.t50"></div>
+      </div>
+    </details>`).join('');
+}
+
+// ─── Input sync ────────────────────────────────────────────────────────────
+function syncInputs(){
+  document.querySelectorAll('[data-path]').forEach(inp=>{
+    inp.value=getP(state,inp.dataset.path)??'';
+    if(inp.hasAttribute('readonly'))return;
+    inp.oninput=e=>{
+      const v=e.target.value===''?null:Number(e.target.value);
+      setP(state,e.target.dataset.path,v);
+      if(e.target.dataset.path.startsWith('dilution.')){recalcNewShares(state);syncInputs();}
+      if(e.target.dataset.path==='cashBurnLate')normalizeCB(state);
+      if(e.target.dataset.path.startsWith('cashBurn.')&&Number(e.target.dataset.path.split('.').at(-1))>=2029){
+        state.cashBurnLate=v;normalizeCB(state);syncInputs();
+      }
+      render();
+    };
+  });
+}
+
+// ─── Render ────────────────────────────────────────────────────────────────
+function render(){
+  const m=computeModel(state);
+  renderSS();renderMetrics(m);renderAdvanced(m);
+  drawChartA(document.getElementById('chartA'),m);
+  drawChartB(document.getElementById('chartB'),m);
+  renderTables(m);renderSP();renderLT();
+  saveState(state);
+}
+
+// ─── Scenarios ─────────────────────────────────────────────────────────────
+function applyScenario(key){applyScenarioTo(state,key);track(`scenario_${key}`);syncInputs();render();}
+
+function applyScenarioTo(t,key){
+  if(!t.meta)t.meta=structuredClone(BASE.meta);
+  if(key==='base'){Object.assign(t,structuredClone(BASE));return;}
+  if(key==='delay'){
+    Object.values(t.programs).forEach(p=>p.launchYear+=1);
+    Object.keys(t.timeline).forEach(k=>t.timeline[k]+=1);
+    t.meta.delayYears=Number(t.meta?.delayYears||0)+1;
+    t.meta.trail=[...(t.meta?.trail||['Base']),'+1 an'];
+  }
+  if(key==='noBatten'){
+    t.meta.trail=[...(t.meta?.trail||['Base']),'Sans Batten'];
+    ['battenUS','battenROW'].forEach(k=>{t.programs[k].penetration=0;t.programs[k].pricing=0;});
+    ['battenP3Start','battenP3End','battenEAPStart','battenEAPEnd','battenUSFiling','battenUSAMM',
+     'battenUSFirstSales','battenROWFiling','battenROWAMM','battenROWFirstSales'].forEach(k=>t.timeline[k]=9999);
+  }
+  if(key==='priceBoost'){Object.values(t.programs).forEach(p=>p.pricing=round(p.pricing*1.2,0));t.meta.trail=[...(t.meta?.trail||['Base']),'Prix +20%'];}
+  if(key==='lowRoyalties'){
+    t.deals.exeltis.royaltyMax=0.15;t.deals.biocodex.royaltyMax=0.15;
+    t.deals.exeltis.royaltyMin=0.10;t.deals.biocodex.royaltyMin=0.10;
+    t.meta.trail=[...(t.meta?.trail||['Base']),'Royalties basses'];
+  }
+  if(key==='lowPen'){Object.values(t.programs).forEach(p=>p.penetration=Math.max(0,round(p.penetration-0.15,2)));t.meta.trail=[...(t.meta?.trail||['Base']),'Pénét. basse'];}
+  if(key==='dilution'){
+    if(!t.dilution)t.dilution=structuredClone(BASE.dilution);
+    recalcNewShares(t);
+    const ns=t.dilution.newShares||0;
+    t.shares+=ns;
+    t.dilution={...t.dilution,active:true};
+    t.meta.trail=[...(t.meta?.trail||['Base']),`Levée ${t.dilution.year}`];
+  }
+  normalizeCB(t);
+}
+
+// ─── Persistence ───────────────────────────────────────────────────────────
+function saveState(s){
+  try{
+    const p=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(s)))));
+    history.replaceState(null,'',`#${p}`);
+  }catch{}
+  try{localStorage.setItem('thx_v1',JSON.stringify(s));}catch{}
+}
+
+function loadHash(){
+  if(!location.hash.slice(1))return null;
+  try{return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(1))))));}catch{return null;}
+}
+
+function loadLocal(){
+  try{const v=localStorage.getItem('thx_v1');return v?JSON.parse(v):null;}catch{return null;}
+}
+
+function clearLocal(){
+  try{localStorage.removeItem('thx_v1');}catch{}
+  Object.assign(state,structuredClone(BASE));
+  history.replaceState(null,'','#');
+  normalizeState(state);syncInputs();render();
+}
+
+async function copyLink(){
+  saveState(state);
+  try{await navigator.clipboard.writeText(location.href);alert('✅ Lien du scénario copié dans le presse-papier.');}
+  catch{prompt('Copier ce lien :',location.href);}
+}
+
+function restoreLink(){
+  const s=loadHash();
+  if(s){state=s;normalizeState(state);syncInputs();render();alert('✅ Scénario du lien restauré.');}
+  else alert('⚠ Aucun scénario partagé dans le lien courant.');
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+renderPC();syncInputs();render();
+</script>
+</body>
+</html>
